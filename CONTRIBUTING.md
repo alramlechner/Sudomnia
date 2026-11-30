@@ -10,22 +10,11 @@ Build with JDK 25 and Gradle 9.5.0 (wrapper); JDK 17 also works.
 ```bash
 cd android-app
 ./gradlew test
-./gradlew assemblePlayDebug
+./gradlew assembleDebug
 ```
 
-**There are two flavours** (`flavorDimensions "distribution"`):
-
-| Flavour | What's in it | What it's for |
-|---|---|---|
-| `play` | no `update/`, not a single permission | Google Play, and the default while developing |
-| `selfhosted` | self-update from the house server, `INTERNET` + `REQUEST_INSTALL_PACKAGES` | the private devices, `deploy.sh` |
-
-A fresh clone compiles `play` completely — it needs no secret. `selfhosted`, on
-the other hand, deliberately fails as long as
-`android-app/app/src/selfhosted/res/raw/sudomnia_client.p12` is missing (a
-private key, see RELEASING.md): a missing certificate should show up while
-building, not only on the device. Without `keystore.properties`, the release
-build also stays unsigned.
+The build has a single variant and needs no secret; without `keystore.properties`, the release
+build stays unsigned. The app is distributed through Google Play only.
 
 ## What matters in the code
 

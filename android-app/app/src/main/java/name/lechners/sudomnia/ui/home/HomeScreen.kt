@@ -33,13 +33,11 @@ import name.lechners.sudomnia.ui.game.GameUiState
 import name.lechners.sudomnia.ui.game.NewGameDialog
 import name.lechners.sudomnia.ui.game.SettingsDialog
 import name.lechners.sudomnia.ui.game.StatsDialog
-import name.lechners.sudomnia.ui.game.UpdateBanner
 import name.lechners.sudomnia.ui.game.levelLabel
 import name.lechners.sudomnia.ui.theme.AppBackground
 import name.lechners.sudomnia.ui.theme.LogoBlue
 import name.lechners.sudomnia.ui.theme.TextPrimary
 import name.lechners.sudomnia.ui.theme.TextSecondary
-import name.lechners.sudomnia.update.UpdateState
 
 /**
  * The start screen. A running game is only ever left waiting here: "Resume" comes
@@ -50,14 +48,11 @@ fun HomeScreen(
     state: GameUiState,
     elapsed: String,
     versionName: String,
-    update: UpdateState?,
     onResume: () -> Unit,
     onNewGame: (Level) -> Unit,
     onAnalyze: () -> Unit,
     onSettingsChange: (Settings) -> Unit,
     onResetStats: () -> Unit,
-    onInstallUpdate: () -> Unit,
-    onCheckUpdate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showLevelPicker by remember { mutableStateOf(false) }
@@ -91,7 +86,6 @@ fun HomeScreen(
             fontSize = 14.sp,
             modifier = Modifier.padding(top = 4.dp),
         )
-        UpdateBanner(state = update, onInstall = onInstallUpdate)
 
         Spacer(Modifier.height(32.dp))
 
@@ -193,10 +187,7 @@ fun HomeScreen(
     if (showSettings) {
         SettingsDialog(
             settings = state.settings,
-            update = update,
             onChange = onSettingsChange,
-            onInstallUpdate = onInstallUpdate,
-            onCheckUpdate = onCheckUpdate,
             onDismiss = { showSettings = false },
         )
     }

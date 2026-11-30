@@ -1,1 +1,1 @@
-Por dentro: recompilada con una cadena de herramientas más nueva. El comportamiento no cambia.
+Se eliminó la variante autoalojada de la app; las actualizaciones llegan solo desde Play Store. El comportamiento no cambia.

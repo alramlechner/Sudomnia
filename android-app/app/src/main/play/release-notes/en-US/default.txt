@@ -1,1 +1,1 @@
-Under the hood: rebuilt with a newer toolchain. No change in behaviour.
+Removed the separate self-hosted build; updates come only from the Play Store. No change in behaviour.

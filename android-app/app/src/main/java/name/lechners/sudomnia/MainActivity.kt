@@ -27,8 +27,6 @@ import androidx.lifecycle.ViewModelProvider
 import name.lechners.sudomnia.diag.DiagnosticsLog
 import name.lechners.sudomnia.ui.game.GameScreen
 import name.lechners.sudomnia.ui.game.SudokuViewModel
-import name.lechners.sudomnia.update.UpdateState
-import name.lechners.sudomnia.update.UpdateSupport
 import name.lechners.sudomnia.ui.theme.SudomniaTheme
 
 /**
@@ -67,13 +65,6 @@ class MainActivity : ComponentActivity() {
             SudomniaTheme(mode = state.settings.themeMode) {
                 val timer by vm.timer.collectAsState()
 
-                // The self-update only exists in the selfhosted flavour; in the Play
-                // build, UpdateSupport returns null and the app contains neither the
-                // network code nor the permission for it.
-                val updateController = UpdateSupport.rememberController(this@MainActivity)
-                var update: UpdateState? = null
-                if (updateController != null) update = updateController.state.collectAsState().value
-
                 var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
                 val analysis by vm.analysis.collectAsState()
                 androidx.compose.runtime.LaunchedEffect(screen) {
@@ -95,7 +86,6 @@ class MainActivity : ComponentActivity() {
 GameScreen(
                     state = state,
                     timer = timer,
-                    update = update,
                     onCellTap = vm::onCellTap,
                     onCellLongPress = vm::onCellLongPress,
                     onDigitLongPress = vm::onDigitLongPress,
@@ -116,8 +106,6 @@ GameScreen(
                     onHint = vm::onHint,
                     onDismissHint = vm::onDismissHint,
                     onResetStats = vm::resetStats,
-                    onInstallUpdate = { updateController?.install() },
-                    onCheckUpdate = { updateController?.checkNow() },
                     modifier = it,
                 )
                 }
@@ -127,7 +115,6 @@ GameScreen(
                     state = state,
                     elapsed = timer.format(),
                     versionName = versionName,
-                    update = update,
                     onResume = {
                         DiagnosticsLog.log("nav", "tap Resume on home")
                         screen = Screen.GAME
@@ -136,8 +123,6 @@ GameScreen(
                     onAnalyze = { if (vm.openAnalysis()) screen = Screen.ANALYSIS },
                     onSettingsChange = vm::updateSettings,
                     onResetStats = vm::resetStats,
-                    onInstallUpdate = { updateController?.install() },
-                    onCheckUpdate = { updateController?.checkNow() },
                     modifier = inset,
                 )
                 Screen.ANALYSIS -> analysis?.let { a ->

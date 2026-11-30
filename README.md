@@ -90,17 +90,12 @@ export ANDROID_HOME=$HOME/android-sdk
 cd android-app
 ./gradlew test                     # solver, generator, game logic
 ./gradlew test -DsudokuDeep=1      # the same tests with 10x as many puzzles
-./gradlew assemblePlayDebug        # app/build/outputs/apk/play/debug/…
-./gradlew lintPlayRelease          # NewApi & co. -- deliberately not run in the release path
-./gradlew bundlePlayRelease        # the AAB for Google Play
-./gradlew assembleSelfhostedRelease # the APK for the house server
+./gradlew assembleDebug            # app/build/outputs/apk/debug/…
+./gradlew lintRelease              # NewApi & co. -- deliberately not run in the release path
+./gradlew bundleRelease            # the AAB for Google Play
 ```
 
-**Two flavours.** `play` is the store build: no self-update and **not a single
-permission** — Google forbids apps from the store updating themselves any other way.
-`selfhosted` is the build for the devices at home, which fetch their updates from the
-EnergyControl server; only this one needs the client certificate, and it won't build
-without it. A fresh clone compiles `play` without any secret.
+One build, distributed through Google Play only: **not a single permission**, no self-update, no secret needed to compile.
 
 The release build is signed via a **not-checked-in** `android-app/keystore.properties`
 (template: `keystore.properties.example`). If the file is missing, an unsigned APK
@@ -110,41 +105,17 @@ The version lives in exactly one place: `version.properties`.
 
 ## Releasing
 
-Two paths, and they are not the same:
-
 ```bash
-cd android-app && ./gradlew bundlePlayRelease   # the AAB for Google Play
-./deploy.sh --notes "What's new"                # the APK for the devices at home
+cd android-app && ./gradlew bundleRelease   # the AAB for Google Play
 ```
 
-The Play build contains no self-update and holds **not a single permission**; the
-selfhosted build fetches its updates from the EnergyControl server at home. The full
-process, including verification of the uploaded bundle, is in `RELEASING.md`; the store
-texts are in `store/`.
+The full process, including verification of the uploaded bundle, is in `RELEASING.md`; the
+store texts are in `store/`.
 
 ## Updates
 
-**From the Play Store**, updates arrive like for any other app. The Play build has no
-update path of its own, and must not have one.
-
-**The build for the devices at home** (`selfhosted`) polls
-`https://<configured host>:8443/api/v1/sudomnia/app/latest.json` on startup and every 15
-minutes after that. If a higher `version_code` is listed there, a banner "Version x.y.z
-is available" appears above the board; tapping it downloads the APK, checks its SHA-256
-and hands it to the package installer. The same function sits at the bottom of the aids
-dialog, there as "check now". The hostname itself is not in the repo but in each
-machine's own, not-committed `local.properties` (`sudomnia.updateHost`, see
-RELEASING.md).
-
-This path goes over the server's mTLS port — **so the update works from outside the
-house too, without a VPN.** The client certificate this needs is baked into the app
-(`app/src/selfhosted/res/raw/sudomnia_client.p12`, not in the repo); server-side, it is
-restricted to exactly this one download and opens nothing else. If it gets stuck,
-there's a fallback on the home network via the same host's plain-HTTP port in a browser.
-
-Only this build therefore has two permissions: `INTERNET` and
-`REQUEST_INSTALL_PACKAGES`. Both are used exclusively for this — the game itself knows
-no server, collects nothing and sends nothing.
+Updates arrive through the Play Store like for any other app. The app has no update path of
+its own, and must not have one.
 
 ## When something goes wrong
 
@@ -182,18 +153,11 @@ Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 ¹ Individual Sudoku grids are not copyrightable works. They live only in the test path
 anyway and are not shipped with the app.
 
-## Three files are missing from the repo
+## Files missing from the repo
 
-All three deliberately (see [RELEASING.md](RELEASING.md)). **The `play` build needs
-none of them** — a fresh clone compiles it without any secret:
+Both deliberately (see [RELEASING.md](RELEASING.md)). **A fresh clone compiles without
+any secret:**
 
-- `android-app/app/src/selfhosted/res/raw/sudomnia_client.p12` — the client certificate
-  for the update check against my home server. A private key doesn't belong on GitHub.
-  **Without this file, the `selfhosted` flavour won't compile**
-  (`R.raw.sudomnia_client` doesn't exist then). That's intentional: a missing key should
-  show up while building, in an obvious place, rather than on some tablet. Anyone
-  forking doesn't need this flavour anyway — the server behind it only exists at my
-  house.
 - `android-app/keystore.properties` — without it, an **unsigned** release results.
 - `android-app/play-service-account.json` — only for automated Play upload. Without it,
   all other tasks run fine; only `publish*` fails, with a clear message.

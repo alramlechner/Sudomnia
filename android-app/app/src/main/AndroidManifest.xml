@@ -4,10 +4,8 @@
     <!-- Not a single permission. The game collects nothing, sends nothing and knows
          no server; it technically cannot send anything anywhere.
 
-         INTERNET and REQUEST_INSTALL_PACKAGES exist exclusively in the manifest of
-         the selfhosted flavour (src/selfhosted/AndroidManifest.xml), which updates
-         itself from the house server. The Play build doesn't contain that code at
-         all — Google forbids self-updates outside the store. -->
+         Updates come exclusively from the Play Store; the app contains no update code
+         (there used to be a self-hosted flavour, removed 2026-11-30). -->
 
     <uses-feature android:name="android.hardware.touchscreen" android:required="true" />
 
@@ -34,8 +32,7 @@
         </activity>
 
         <!-- Shares a cache file via a content:// URI (required since Android 7). Used by
-             the "Fehler melden" diagnostics report (both flavours) and, in the selfhosted
-             flavour only, to hand the downloaded update APK to the package installer. -->
+             the "Fehler melden" diagnostics report. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

@@ -1,1 +1,1 @@
-Im Hintergrund: mit neuerer Toolchain neu gebaut. Am Verhalten ändert sich nichts.
+Die separate Heim-Variante der App wurde entfernt; Updates kommen nur noch aus dem Play Store. Am Verhalten ändert sich nichts.

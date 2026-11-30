@@ -105,14 +105,12 @@ https://github.com/alramlechner/Sudomnia
 | Is all of the user data collected by your app encrypted in transit? | n/a — nothing is transmitted |
 | Do you provide a way for users to request that their data is deleted? | n/a — nothing is collected |
 
-Supporting evidence, should a reviewer ask: the release manifest of the `play`
-flavour requests no permission that grants the app any capability — the single
+Supporting evidence, should a reviewer ask: the release manifest requests no permission that grants the app any capability — the single
 `uses-permission` line is `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, a
 signature-level permission AndroidX declares for the app about itself. There is
 no `INTERNET` permission, and the app contains no analytics, advertising or
-crash-reporting SDK. The self-update that the `selfhosted` flavour has is not
-part of this build at all — see RELEASING.md, which verifies both facts against
-the uploaded bundle.
+crash-reporting SDK. There is no self-update code in this build — see
+RELEASING.md, which verifies both facts against the uploaded bundle.
 
 ## Privacy policy URL
 

@@ -38,23 +38,22 @@ jobs:
       # release path; that also suppresses the NewApi check, which is the one that
       # would catch a call above minSdk. So run it explicitly here.
       - name: Lint
-        run: ./gradlew lintPlayRelease
+        run: ./gradlew lintRelease
 
-      # Only the play flavour: the selfhosted one needs a client certificate that
-      # is deliberately not in the repository. That a fresh clone can build the
-      # published variant with no secrets at all is a property worth testing.
+      # That a fresh clone can build the published variant with no secrets at all
+      # is a property worth testing.
       - name: Assemble (unsigned without a keystore)
-        run: ./gradlew assemblePlayRelease
+        run: ./gradlew assembleRelease
 
       - name: Permissions of the built APK
         run: |
           set -e
-          MANIFEST=app/build/intermediates/merged_manifest/playRelease/*/AndroidManifest.xml
+          MANIFEST=app/build/intermediates/merged_manifest/release/*/AndroidManifest.xml
           echo "uses-permission lines in the merged manifest:"
           grep -oE '<uses-permission[^>]*>' $MANIFEST
-          # The Play build must hold no permission that grants it any capability.
+          # The app must hold no permission that grants it any capability.
           # The one line AndroidX declares about the app itself is expected.
           if grep -qE 'android.permission.(INTERNET|REQUEST_INSTALL_PACKAGES)' $MANIFEST; then
-            echo "::error::the play flavour must not request INTERNET or REQUEST_INSTALL_PACKAGES"
+            echo "::error::the app must not request INTERNET or REQUEST_INSTALL_PACKAGES"
             exit 1
           fi

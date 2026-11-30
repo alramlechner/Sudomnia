@@ -3,6 +3,14 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning based on [SemVer](https://semver.org/).
 
+## [1.6.3] – 2026-11-30
+
+### Removed
+- **The self-hosted build is gone.** Sudomnia is distributed through Google Play only
+  (internal and public track). The self-update, the client certificate and the pinned
+  server certificate went with it; there is a single build variant and no flavour.
+  Nothing changes for players using the store version.
+
 ## [1.6.2] – 2026-11-28
 
 ### Fixed

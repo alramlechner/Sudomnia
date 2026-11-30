@@ -17,13 +17,7 @@ SharedPreferences. They never leave the device and disappear on uninstall.
 
 There is no server side. Puzzles are generated on the device.
 
-The repository also contains a second flavour (`selfhosted`), which the author builds
-for the devices in his own household and which fetches its updates from a private
-server. It is **not** distributed via Google Play and needs `INTERNET` and
-`REQUEST_INSTALL_PACKAGES` for that. Even this one transmits nothing beyond the HTTP
-request itself — no identifiers, no save states, no statistics. Which flavour a build
-is can be read off the manifest; `RELEASING.md` checks exactly that against the
-uploaded bundle.
+The app has no `INTERNET` permission; `RELEASING.md` checks exactly that against the uploaded bundle.
 
 ## Error reports
 

@@ -137,16 +137,7 @@
     <string name="full_but_wrong">Das Gitter ist voll, aber noch nicht richtig.</string>
 
     <!-- Update -->
-    <string name="update_banner">Version %1$s ist da</string>
-    <string name="update_banner_loading">Version %1$s wird geladen…</string>
-    <string name="update_install">Installieren</string>
-    <string name="update_check">Nach Update suchen</string>
-    <string name="update_checking">Wird gesucht…</string>
-    <string name="update_downloading">Lädt…</string>
-    <string name="update_version">App-Version %1$s</string>
-    <string name="update_current">Aktuell</string>
-    <string name="update_failed">Fehlgeschlagen: %1$s</string>
-    <string name="update_available_note">Version %1$s verfügbar</string>
+    <string name="app_version">App-Version %1$s</string>
 
     <!-- Diagnose -->
     <string name="diag_title">Fehlerbericht</string>

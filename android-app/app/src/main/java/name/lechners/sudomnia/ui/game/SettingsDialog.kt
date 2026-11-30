@@ -51,18 +51,13 @@ import name.lechners.sudomnia.ui.theme.TextPrimary
 import name.lechners.sudomnia.ui.theme.TextSecondary
 import androidx.compose.ui.platform.LocalContext
 import name.lechners.sudomnia.diag.DiagnosticsLog
-import name.lechners.sudomnia.update.UpdateState
 
 private const val REPO_URL = "https://github.com/alramlechner/Sudomnia"
 
 @Composable
 fun SettingsDialog(
     settings: Settings,
-    /** null in a build without self-update -- then the row is just the version. */
-    update: UpdateState?,
     onChange: (Settings) -> Unit,
-    onInstallUpdate: () -> Unit,
-    onCheckUpdate: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var showLicenses by remember { mutableStateOf(false) }
@@ -164,7 +159,7 @@ fun SettingsDialog(
                         onChange = { onChange(settings.copy(warnOnWrong = it)) },
                     )
                     SectionTitle(stringResource(R.string.settings_section_app))
-                    UpdateRow(update = update, onInstall = onInstallUpdate, onCheck = onCheckUpdate)
+                    VersionRow()
                     DiagnosticsRow()
                     val context = LocalContext.current
                     TextButton(onClick = {
@@ -255,62 +250,15 @@ private fun AidSwitch(
     }
 }
 
-/**
- * Version plus the one button the update flow needs.
- *
- * The label of that button is derived from the state, never stored alongside it -- the
- * state alone decides whether the tap checks or installs, which is what keeps the two
- * from drifting apart.
- */
+/** The installed version. Updates come from the Play Store, so there is nothing to check or install here. */
 @Composable
-private fun UpdateRow(
-    update: UpdateState?,
-    onInstall: () -> Unit,
-    onCheck: () -> Unit,
-) {
-    val installable = update?.installableVersion
-    Row(
+private fun VersionRow() {
+    Text(
+        text = stringResource(R.string.app_version, "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"),
+        color = TextPrimary,
+        fontSize = 16.sp,
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(
-                text = stringResource(R.string.update_version, "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"),
-                color = TextPrimary,
-                fontSize = 16.sp,
-            )
-            Text(
-                text = when {
-                    installable != null -> stringResource(R.string.update_available_note, installable)
-                    update is UpdateState.Failed -> stringResource(R.string.update_failed, update.message)
-                    update is UpdateState.Current -> stringResource(R.string.update_current)
-                    else -> ""
-                },
-                color = TextSecondary,
-                fontSize = 12.sp,
-            )
-        }
-        // No controller, no button: in the Play build updates come from the store, and
-        // a "check now" that could never find anything would be a lie in a dialog.
-        if (update == null) return@Row
-        TextButton(
-            onClick = if (installable != null) onInstall else onCheck,
-            enabled = !update.busy,
-        ) {
-            Text(
-                stringResource(
-                    when {
-                        update is UpdateState.Downloading -> R.string.update_downloading
-                        installable != null -> R.string.update_install
-                        update is UpdateState.Checking -> R.string.update_checking
-                        else -> R.string.update_check
-                    },
-                    installable ?: "",
-                ),
-            )
-        }
-    }
+    )
 }
 
 /**

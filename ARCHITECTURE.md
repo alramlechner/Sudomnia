@@ -24,28 +24,11 @@ One Gradle module, namespace `name.lechners.sudomnia`, minSdk 30 / targetSdk 36,
 Dependencies: core-ktx, Compose BOM, activity-compose, lifecycle-viewmodel-compose, junit.
 No Room, no DI framework, no HTTP library.
 
-**Two flavours, and the difference is not a switch.** `play` is the Google Play build:
-**not a single permission**, no network code, no certificate. `selfhosted` is the build
-for the devices at home and contains the self-update, with `INTERNET` and
-`REQUEST_INSTALL_PACKAGES` (§11). Google forbids apps from the store updating themselves
-any other way — the Play build therefore doesn't just have that code disabled, it
-**doesn't contain it at all**. That is exactly what `update/` was always meant for: its
-own package with no connection to `rules/`, `game/` or `data/`.
-
-The split happens via Gradle source directories, not an `if`:
-
-```
-src/main/…/update/UpdateState.kt        pure data that the UI renders
-src/main/…/update/UpdateController.kt   what the UI needs -- three members
-src/play/…/update/UpdateSupport.kt      returns null. That's the whole file.
-src/selfhosted/…/update/UpdateSupport.kt + UpdateClient/UpdateViewModel/ReleaseInfo
-```
-
-`UpdateSupport` exists exactly once per flavour and nowhere in `main` — it is the only
-place that knows which of the two is being built. The side effect matters just as much as
-the store rule: **a fresh clone compiles `play` without any secret.** Before, it failed on
-`R.raw.sudomnia_client`, and for an open-source project that is not a minor detail but the
-barrier to entry.
+**One build, Play Store only.** The app holds **not a single permission** and contains no
+network code and no certificate. Updates come exclusively from the Play Store (internal and
+public track). Until 2026-11-30 there was a second flavour, `selfhosted`, that updated itself
+from the EnergyControl server at home (§11); it was removed, like Chessomnia's before it.
+A fresh clone compiles without any secret.
 
 ---
 
@@ -593,90 +576,22 @@ Python implementation. The full cross-check against Dancing Links is still outst
 
 ---
 
-## 11. Update
+## 11. Update (removed)
 
-The app fetches new versions itself from the EnergyControl server at home. On startup and
-every 15 minutes after that, `update/UpdateViewModel`.
+Until 2026-11-30 there was a `selfhosted` flavour whose `update/` package fetched new APKs
+from the EnergyControl server over the mTLS port (client certificate baked into the APK, the
+server certificate pinned as the only trust anchor, SHA-256 check against `latest.json`).
+It is gone: the app is distributed through Google Play only (internal and public track),
+which also forbids any other self-update path.
 
-### Why mTLS and not the simple way
+Why it was removed rather than fixed: the pinned *leaf* certificate was the weak point. A
+re-issue of the server certificate (it needed an Authority Key Identifier for Python 3.13 /
+OpenSSL 3.5 clients) would have locked every pinned app out of its own update channel — and
+an app that can't update itself can't be repaired through that channel. The device-side
+trust of the sister apps now anchors in the private CA instead.
 
-The sister projects (Oystra, MyMoney) load their APK over `http://…:8082`. That doesn't
-work here: the update is supposed to work **from outside the house too, without a VPN**,
-and from outside exactly one port is open on the router — 8443, the mTLS connector. So the
-app needs a client certificate, and there's nowhere for it to fetch one (there's no login
-and no pairing like in MyMoney): it's baked into the APK,
-`res/raw/sudomnia_client.p12`, issued once by the server's MiniCa.
-
-**A key pair shipped inside the APK is extractable** — the rest of the design follows from
-that. It deliberately does *not* live in MyMoney's `device` table, because an entry there
-would be full access to the MyMoney REST API with all financial data. Instead, a dedicated
-filter on the server (`StaticCertAuthFilter`) only checks `/api/v1/sudomnia/*` against a
-list of allowed serial numbers. The key thus opens exactly one thing: the download of this
-APK. Losing it costs one line in a text file and a restart.
-
-### Three things that are not negotiable
-
-- **Hostname, not IP.** Jetty checks SNI against the server certificate, whose SAN names
-  only the one configured hostname (`sudomnia.updateHost` in `local.properties`, not in
-  the repo -- see RELEASING.md). An IP address gets HTTP 400 before any filter or servlet
-  even runs. The name resolves both inside and outside the house.
-- **The trust anchor is the pinned server certificate** (`res/raw/server_cert.pem`), not
-  the system trust store: the CA is private, Android doesn't know it. Side effect: a
-  compromised public CA cannot impersonate the server.
-- **The SHA-256 from `latest.json` is checked.** Oystra and MyMoney write the hash and
-  never look at it again; that was acceptable on the LAN, not over the open internet. On a
-  mismatch, the file is deleted, so the package installer is never handed a half download.
-
-### An empty PKCS12 password is not a password on Android
-
-The first attempt stored the client certificate with an empty password — that's how
-MyMoney does it, and it works on the JVM. On the tablet, the update button failed with
-`IllegalArgumentException: password empty`. Reason: since 8u301, the JDK writes PKCS12
-with PBES2/PBKDF2, and Android's BouncyCastle rejects a zero-length password in PBKDF2.
-MyMoney doesn't hit this because its P12 is created *on the device*, with the old PKCS12
-scheme.
-
-Two consequences, both in `SudomniaClientCertTool`: the password isn't empty (`sudomnia`
-— it ships in every APK and protects nothing, access control is the serial-number list on
-the server), and the file is deliberately written with the *old* PKCS12 scheme
-(3DES/RC2-40/HmacSHA1), because this can't be tested on a device here and the old scheme
-is readable by every Android version. Cryptographically that costs nothing, because the
-file is public anyway.
-
-### The key does not live in the repo
-
-`sudomnia_client.p12` is git-ignored. A fresh clone therefore does not compile --
-deliberately: the reference stays an ordinary `R.raw.sudomnia_client`, so a missing key
-shows up while building, in an obvious place, rather than on some tablet. The alternative
-would have been a runtime lookup; that would have traded compile-time safety for
-convenience for forks that can't use the update feature anyway -- the server behind it
-only exists here. The pinned server certificate is public and stays in the repo.
-
-### State, not text
-
-`UpdateState` is a sealed interface, not a rendered sentence plus a busy flag. Oystra had
-the latter and, for five releases (1.0.53–1.0.57), reported updates nobody could install
-— a button can't be derived from a string. The one question the UI asks is
-`installableVersion`.
-
-Two rules that came out of operating this, both commented in the code: a failed
-**background** check does not overwrite an already-found result (the tablet regularly
-loses Wi-Fi, and the button must not vanish under someone's finger), and before the
-package installer launches, the state goes back to "available" — if that gets cancelled,
-the button is there again.
-
-`ReleaseInfo.parse` is the one testable part of the whole thing and deliberately carved
-out for it: a pure function, `org.json`, no Android type. What's tested isn't the happy
-path but that an incomplete manifest, or none at all, returns `null` — the app must not
-act on a document it didn't understand.
-
-### Releasing
-
-`deploy.sh` in the repo root: bump the version in `version.properties`, build a signed
-release, put the APK in `/var/lib/sudomnia/apk/`, write `latest.json`. The order (commit
-and push first, then build) is carried over from Oystra and has a concrete reason there:
-that way every shipped APK corresponds to a commit that also exists on the remote. As long
-as Sudomnia isn't a git repo, the script skips that step.
+The server side (`/sudomnia/app/*`, `SudomniaClientCertTool`, `/var/lib/sudomnia`) was left
+in EnergyControl for now; nothing in this repository talks to it any more.
 
 ---
 

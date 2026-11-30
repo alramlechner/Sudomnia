@@ -15,17 +15,6 @@ val versionProps = Properties().apply {
     load(providers.fileContents(rootProject.layout.projectDirectory.file("../version.properties")).asText.get().reader())
 }
 
-// The update host name is a per-deployment setting, not something that belongs in the
-// repository -- it names this developer's own server. It lives in the untracked
-// local.properties (see .gitignore) under "sudomnia.updateHost"; a fresh clone falls
-// back to a placeholder that resolves nowhere (RFC 2606), so the selfhosted flavour
-// still compiles, it just cannot reach an update server until configured.
-val localProps = Properties().apply {
-    val f = rootProject.file("local.properties")
-    if (f.isFile) f.inputStream().use { load(it) }
-}
-val updateHost = localProps.getProperty("sudomnia.updateHost") ?: "sudomnia.invalid"
-
 android {
     namespace = "name.lechners.sudomnia"
     compileSdk = 36
@@ -38,39 +27,6 @@ android {
         targetSdk = 36
         versionCode = versionProps.getProperty("VERSION_CODE").toInt()
         versionName = versionProps.getProperty("VERSION_NAME")
-    }
-
-    // Two distribution paths, two flavours -- and the difference is not a runtime
-    // switch but which files get compiled at all.
-    //
-    //   play        for Google Play. No update/, no client certificate, not a
-    //               single permission. Play forbids apps from the store updating
-    //               themselves any other way. A side effect that matters just as
-    //               much: a fresh clone compiles this flavour without any secret --
-    //               before, it failed on R.raw.sudomnia_client.
-    //   selfhosted  as before: fetches new versions from the EnergyControl server
-    //               at home (deploy.sh builds this flavour).
-    //
-    // Same applicationId in both: the family tablets should be able to switch
-    // between the house APK and the store version without losing statistics and
-    // the running game. That requires both to be signed with the same key -- see
-    // RELEASING.md on Play App Signing.
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("play") { dimension = "distribution" }
-        create("selfhosted") {
-            dimension = "distribution"
-            // See updateHost above -- UpdateClient.BASE_URL reads this via BuildConfig.
-            buildConfigField("String", "UPDATE_HOST", "\"$updateHost\"")
-        }
-    }
-
-    // Belt and braces next to the play { } block below: the Play tasks of the
-    // selfhosted flavour are switched off outright, so a stray `publish` cannot
-    // upload a build carrying INTERNET and REQUEST_INSTALL_PACKAGES. That is the one
-    // mistake in this setup that could not be taken back quietly.
-    playConfigs {
-        register("selfhosted") { enabled.set(false) }
     }
 
     // Release signing is driven by an untracked keystore.properties (see
@@ -126,15 +82,11 @@ android {
 // only the publish* tasks fail, and they fail with a clear message rather than
 // silently doing nothing.
 //
-// The defaults here are deliberately harmless. `publishPlayBundle` with no further
+// The defaults here are deliberately harmless. `publishBundle` with no further
 // arguments goes to the INTERNAL track, which is a named list of at most 100
 // testers -- not the store. Shipping to the public is an explicit act:
 //
-//     ./gradlew publishPlayBundle --track production
-//
-// Only the play flavour is publishable at all: the selfhosted one carries the
-// self-update that Google's policy forbids, and uploading it would be the one
-// mistake in this whole setup that cannot be taken back quietly.
+//     ./gradlew publishBundle --track production
 //
 // The API cannot create the very first release of an app. Google requires one
 // bundle to be uploaded through the Play Console by hand before the Developer API

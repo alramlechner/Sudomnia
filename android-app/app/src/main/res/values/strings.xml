@@ -136,18 +136,8 @@
     <string name="no_aids">without aids</string>
     <string name="full_but_wrong">The grid is full, but not yet right.</string>
 
-    <!-- Update. Only reachable in the selfhosted flavour; the Play build shows the
-         version line without a button. -->
-    <string name="update_banner">Version %1$s is here</string>
-    <string name="update_banner_loading">Downloading version %1$s…</string>
-    <string name="update_install">Install</string>
-    <string name="update_check">Check for updates</string>
-    <string name="update_checking">Checking…</string>
-    <string name="update_downloading">Downloading…</string>
-    <string name="update_version">App version %1$s</string>
-    <string name="update_current">Up to date</string>
-    <string name="update_failed">Failed: %1$s</string>
-    <string name="update_available_note">Version %1$s available</string>
+    <!-- Version line in the settings dialog. -->
+    <string name="app_version">App version %1$s</string>
 
     <!-- Diagnostics -->
     <string name="diag_title">Error report</string>

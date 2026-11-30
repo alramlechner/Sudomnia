@@ -46,13 +46,11 @@ import name.lechners.sudomnia.ui.theme.AppBackground
 import name.lechners.sudomnia.ui.theme.AppSurface
 import name.lechners.sudomnia.ui.theme.InkConflict
 import name.lechners.sudomnia.ui.theme.TextSecondary
-import name.lechners.sudomnia.update.UpdateState
 
 @Composable
 fun GameScreen(
     state: GameUiState,
     timer: TimerState,
-    update: UpdateState?,
     onCellTap: (Int) -> Unit,
     onCellLongPress: (Int) -> Unit,
     onDigitLongPress: (Int) -> Unit,
@@ -73,8 +71,6 @@ fun GameScreen(
     onHint: () -> Unit,
     onDismissHint: () -> Unit,
     onResetStats: () -> Unit,
-    onInstallUpdate: () -> Unit,
-    onCheckUpdate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var confirmGiveUp by remember { mutableStateOf(false) }
@@ -330,10 +326,7 @@ fun GameScreen(
         if (showSettings) {
             SettingsDialog(
                 settings = state.settings,
-                update = update,
                 onChange = onSettingsChange,
-                onInstallUpdate = onInstallUpdate,
-                onCheckUpdate = onCheckUpdate,
                 onDismiss = { showSettings = false },
             )
         }
