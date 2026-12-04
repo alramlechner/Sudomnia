@@ -82,10 +82,12 @@ fun DigitPad(
         for (d in 1..size) {
             // With the aid off the key stays fully lit and usable: counting the
             // nines is then the player's job, and a ninth 5 must still be typeable.
-            val done = dimCompleted && remaining.getOrElse(d) { 0 } <= 0
             val isArmed = d == armed
-            val active = enabled && (!done || isArmed)
             val set = enabled && d == selectedDigit
+            // A completed digit stays usable while the selected cell holds it, so a
+            // misplaced last one can be taken back with its own key.
+            val done = dimCompleted && remaining.getOrElse(d) { 0 } <= 0 && !set
+            val active = enabled && (!done || isArmed)
             Box(
                 modifier = Modifier
                     .weight(1f)

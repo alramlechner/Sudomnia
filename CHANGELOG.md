@@ -3,6 +3,14 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning based on [SemVer](https://semver.org/).
 
+## [1.6.4] – 2026-12-04
+
+### Fixed
+- **Taking back the last placed digit.** Once all nine of a digit were placed, its key
+  went grey even when the selected cell held that digit, so a misplaced last one could
+  only be removed with the delete key. The key now stays enabled in that case and
+  toggles the digit off as usual.
+
 ## [1.6.3] – 2026-11-30
 
 ### Removed
