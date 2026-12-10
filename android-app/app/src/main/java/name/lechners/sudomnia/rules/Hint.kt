@@ -71,8 +71,12 @@ class HintFinder(units: Units = Units.NINE) {
     /**
      * @param board one entry per cell, givens and player entries together, 0 for empty
      * @param solution the puzzle's unique solution
+     * @param notes the player's pencil marks, or null. Used for one thing only: to leave
+     *   out elimination steps the player has already carried out. The reasoning itself
+     *   still comes from the board alone, so wrong or missing notes can make a hint
+     *   longer, never false.
      */
-    fun find(board: IntArray, solution: IntArray): Hint {
+    fun find(board: IntArray, solution: IntArray, notes: IntArray? = null): Hint {
         // Two ways the board can already be dead. The check has to come first: on a
         // dead board every deduction is an argument inside a contradiction, and the
         // reveal below would place a digit from the solution that collides with
@@ -80,10 +84,22 @@ class HintFinder(units: Units = Units.NINE) {
         if (!grid.load(board)) return Hint.DeadEnd
         if (solver.countSolutions(board, limit = 1) == 0) return Hint.DeadEnd
 
-        human.nextSteps(board).takeIf { it.isNotEmpty() }?.let { return Hint.Deduce(it) }
+        human.nextSteps(board).takeIf { it.isNotEmpty() }?.let { chain ->
+            val fresh = if (notes == null) chain else chain.filterNot { alreadyDone(it, notes) }
+            return Hint.Deduce(fresh.ifEmpty { chain })
+        }
 
         val cell = grid.bestBranchCell()
         if (cell < 0) return Hint.DeadEnd   // full board; the caller should not have asked
         return Hint.Reveal(cell, solution[cell], Bits.count(grid.cand[cell]))
     }
+
+    /**
+     * True for an elimination step whose every strike the player's notes already show.
+     * A cell without any notes says nothing (the player may simply not use notes there),
+     * so it never counts as done. Placements are never skipped.
+     */
+    private fun alreadyDone(step: Step, notes: IntArray): Boolean =
+        !step.technique.places && step.eliminations.isNotEmpty() &&
+            step.eliminations.all { e -> notes[e.cell] != 0 && (notes[e.cell] shr (e.digit - 1)) and 1 == 0 }
 }

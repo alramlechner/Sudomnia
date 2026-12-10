@@ -189,4 +189,32 @@ class HintTest {
             }
         }
     }
+
+    /**
+     * Strikes the player has already made in their notes are not shown again; the
+     * rest of the chain, and its final placement, stay as they were.
+     */
+    @Test
+    fun eliminationsAlreadyInTheNotesAreSkipped() {
+        val factory = PuzzleFactory()
+        val rnd = Random(99)
+        var checked = 0
+        for (level in Level.classic) repeat(perLevel * 3) {
+            val puzzle = factory.generate(level, rnd)
+            val plain = finder.find(puzzle.givens, puzzle.solution) as? Hint.Deduce ?: return@repeat
+            val first = plain.steps.first()
+            if (plain.steps.size < 2 || first.technique.places) return@repeat
+            val notes = IntArray(Units.NINE.cells) { 511 }
+            for (e in first.eliminations) notes[e.cell] = notes[e.cell] and (1 shl (e.digit - 1)).inv()
+            val hint = finder.find(puzzle.givens, puzzle.solution, notes) as Hint.Deduce
+            assertEquals(plain.steps.size - 1, hint.steps.size)
+            assertEquals(plain.last.cell, hint.last.cell)
+            assertEquals(plain.last.digit, hint.last.digit)
+            // Empty notes say nothing, so nothing may be skipped on their account.
+            val blank = finder.find(puzzle.givens, puzzle.solution, IntArray(Units.NINE.cells)) as Hint.Deduce
+            assertEquals(plain.steps.size, blank.steps.size)
+            checked++
+        }
+        assertTrue("no multi-step chain found to test", checked > 0)
+    }
 }

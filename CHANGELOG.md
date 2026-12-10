@@ -3,6 +3,14 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning based on [SemVer](https://semver.org/).
 
+## [1.6.5] – 2026-12-10
+
+### Fixed
+- **Hints no longer repeat what you have already crossed out.** The hint ignores your
+  pencil marks when reasoning, so a chain could start with an elimination you had long
+  since made. Steps whose strikes are all already missing from your notes are now left
+  out; the reasoning itself is still derived from the board alone.
+
 ## [1.6.4] – 2026-12-04
 
 ### Fixed

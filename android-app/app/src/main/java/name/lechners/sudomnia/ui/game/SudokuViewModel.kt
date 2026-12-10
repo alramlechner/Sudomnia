@@ -544,12 +544,13 @@ class SudokuViewModel(private val prefs: SudomniaPrefs) : ViewModel() {
 
     private fun requestHint(g: SudokuGame) {
         val board = IntArray(g.puzzle.units.cells) { g.valueAt(it) }
+        val notes = g.notes.copyOf()
         hintPending = true
         viewModelScope.launch {
             // Proving the board dead runs a full solve. It is sub-millisecond, but it
             // happens on a button press and must not risk a dropped frame.
             val hint = withContext(Dispatchers.Default) {
-                hintFinderFor(g.puzzle.level).find(board, g.puzzle.solution)
+                hintFinderFor(g.puzzle.level).find(board, g.puzzle.solution, notes)
             }
             hintPending = false
             if (game !== g) return@launch          // a new game started meanwhile
