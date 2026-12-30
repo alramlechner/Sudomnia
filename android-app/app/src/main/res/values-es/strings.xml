@@ -124,7 +124,7 @@
         <item quantity="other">%1$d pistas</item>
     </plurals>
 
-    <string name="settings">Ayudas</string>
+    <string name="settings">Ajustes</string>
     <string name="settings_intro">Cada una de estas indicaciones te quita parte del trabajo. Desactiva las que quieras hacer tú mismo.</string>
     <string name="setting_conflicts">Mostrar conflictos</string>
     <string name="setting_conflicts_hint">Te dice al instante si una cifra es posible en una celda — también en las notas a lápiz</string>

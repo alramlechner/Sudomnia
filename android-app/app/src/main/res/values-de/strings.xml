@@ -120,7 +120,7 @@
         <item quantity="other">%1$d Tipps</item>
     </plurals>
 
-    <string name="settings">Hilfen</string>
+    <string name="settings">Einstellungen</string>
     <string name="settings_intro">Jede dieser Anzeigen nimmt dir einen Teil der Arbeit ab. Schalte ab, was du selbst machen willst.</string>
     <string name="setting_conflicts">Konflikte anzeigen</string>
     <string name="setting_conflicts_hint">Zeigt sofort, ob eine Ziffer im Feld überhaupt möglich ist — auch bei Notizen</string>

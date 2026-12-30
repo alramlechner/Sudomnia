@@ -3,6 +3,13 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning based on [SemVer](https://semver.org/).
 
+## [1.7.1] – 2026-12-30
+
+### Changed
+- **"Aids" is now called "Settings".** The screen has long held more than the aids -
+  theme, language, version - and nobody looks for the language under "Aids". The aids
+  keep their own section there.
+
 ## [1.7.0] – 2026-12-30
 
 ### Added

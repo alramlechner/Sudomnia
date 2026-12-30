@@ -50,7 +50,7 @@ badges.
 The **running game is saved** — digits, notes, undo stack, an open branch and the
 elapsed time all survive closing the app.
 
-**Every aid can be switched off** (header → "Aids"): conflict marking, highlighting the
+**Every aid can be switched off** (header → "Settings"): conflict marking, highlighting the
 same digit, highlighting row/column/box, dimming finished digits. The most important is
 conflict marking — it tells you instantly whether a digit is even possible in a cell,
 taking half the thinking off your hands. It also applies to **notes**: a candidate whose
@@ -119,7 +119,7 @@ its own, and must not have one.
 
 ## When something goes wrong
 
-Aids dialog → **Error report → Share**. This opens the normal share sheet with a text
+Settings → **Error report → Share**. This opens the normal share sheet with a text
 report: device, Android version, app version, and the log of recent errors with stack
 traces. Crashes land in it automatically.
 

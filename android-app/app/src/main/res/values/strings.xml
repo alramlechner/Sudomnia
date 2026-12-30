@@ -120,7 +120,7 @@
         <item quantity="other">%1$d hints</item>
     </plurals>
 
-    <string name="settings">Aids</string>
+    <string name="settings">Settings</string>
     <string name="settings_intro">Each of these displays takes part of the work off your hands. Switch off whatever you want to do yourself.</string>
     <string name="setting_conflicts">Show conflicts</string>
     <string name="setting_conflicts_hint">Tells you immediately whether a digit is possible in a cell at all — pencil marks included</string>
