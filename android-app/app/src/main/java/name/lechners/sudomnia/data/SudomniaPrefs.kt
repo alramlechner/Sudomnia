@@ -38,6 +38,7 @@ class SudomniaPrefs(context: Context) {
             themeMode = prefs.getString(KEY_THEME, null)
                 ?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } }
                 ?: d.themeMode,
+            language = AppLanguage.of(prefs.getString(KEY_LANGUAGE, null)),
         )
     }
 
@@ -49,6 +50,7 @@ class SudomniaPrefs(context: Context) {
             putBoolean(KEY_DIM_DIGITS, settings.dimCompletedDigits)
             putBoolean(KEY_WARN_WRONG, settings.warnOnWrong)
             putString(KEY_THEME, settings.themeMode.name)
+            putString(KEY_LANGUAGE, settings.language.name)
             putInt(KEY_VERSION, CURRENT_VERSION)
         }
     }
@@ -128,8 +130,13 @@ class SudomniaPrefs(context: Context) {
         prefs.edit { putInt(KEY_VERSION, CURRENT_VERSION) }
     }
 
-    private companion object {
-        const val FILE = "sudomnia"
+    companion object {
+        /** For attachBaseContext, which runs before anything else of the app is reachable. */
+        fun readLanguage(context: Context): AppLanguage = AppLanguage.of(
+            context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY_LANGUAGE, null)
+        )
+
+        private const val FILE = "sudomnia"
         // 1: settings only. 2: statistics and the running game were added -- neither
         // existed before, so there's nothing to migrate. 3: warnOnWrong, a new toggle
         // defaulting to "off" -- the missing key returns exactly that default, so
@@ -137,19 +144,21 @@ class SudomniaPrefs(context: Context) {
         // about the toggle.
         // 4: themeMode, a new choice defaulting to "follow the system" -- a missing
         // key returns exactly that, so nothing to migrate.
-        const val CURRENT_VERSION = 4
+        // 5: language, defaulting to "follow the device" -- likewise nothing to migrate.
+        private const val CURRENT_VERSION = 5
 
-        const val KEY_VERSION = "settings_version"
-        const val KEY_CONFLICTS = "show_conflicts"
-        const val KEY_SAME_DIGIT = "highlight_same_digit"
-        const val KEY_PEERS = "highlight_peers"
-        const val KEY_DIM_DIGITS = "dim_completed_digits"
-        const val KEY_WARN_WRONG = "warn_on_wrong"
-        const val KEY_THEME = "theme_mode"
-        const val KEY_GAME = "current_game"
-        const val KEY_HISTORY = "game_history"
-        const val KEY_ENDED = "ended_game"
-        const val KEY_ENDED_OUTCOME = "ended_outcome"
-        const val KEY_ENDED_LIVES = "ended_lives"
+        private const val KEY_VERSION = "settings_version"
+        private const val KEY_CONFLICTS = "show_conflicts"
+        private const val KEY_SAME_DIGIT = "highlight_same_digit"
+        private const val KEY_PEERS = "highlight_peers"
+        private const val KEY_DIM_DIGITS = "dim_completed_digits"
+        private const val KEY_WARN_WRONG = "warn_on_wrong"
+        private const val KEY_THEME = "theme_mode"
+        private const val KEY_LANGUAGE = "language"
+        private const val KEY_GAME = "current_game"
+        private const val KEY_HISTORY = "game_history"
+        private const val KEY_ENDED = "ended_game"
+        private const val KEY_ENDED_OUTCOME = "ended_outcome"
+        private const val KEY_ENDED_LIVES = "ended_lives"
     }
 }

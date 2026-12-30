@@ -429,6 +429,16 @@ would draw one frame with the defaults and then correct itself — visible as a 
 right at the switch someone just flipped. The `settings_version` field exists so a
 default that changes later can be told apart from a value the user deliberately set.
 
+### Language
+
+`Settings.language` defaults to `AUTO` (follow the device). Any other choice is laid over the
+device's locale in `MainActivity.attachBaseContext`, and changing it recreates the activity.
+It is the app's own preference because Android's per-app languages need Android 13.
+
+⚠️ `bundle { language { enableSplit = false } }` must stay: with language splits Play only
+installs the device's languages, and a language chosen in the app would silently show English.
+A locally installed APK contains all languages and does not reveal the mistake.
+
 ---
 
 ## 8. Icon

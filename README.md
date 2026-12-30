@@ -75,8 +75,8 @@ technique**. If you got stuck in one, there was no way to tell whether you were 
 something or whether there was nothing to see. The generator now only digs as deep as
 the technique ladder can still follow.
 
-The **interface is available in English and German**; English is the default, German
-comes automatically on a German-language device.
+The **interface is available in English, German and Spanish**. It follows the device
+language (English if there is no translation) unless another one is picked in the settings.
 
 Not there yet: explanations beyond singles — that would need the technique ladder.
 

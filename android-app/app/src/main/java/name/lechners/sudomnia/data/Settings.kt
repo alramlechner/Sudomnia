@@ -28,6 +28,7 @@ data class Settings(
     val dimCompletedDigits: Boolean = true,
     val warnOnWrong: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val language: AppLanguage = AppLanguage.AUTO,
 ) {
     /** True if nothing is being given away -- drives the "no aids" marker in the UI. */
     val allAidsOff: Boolean

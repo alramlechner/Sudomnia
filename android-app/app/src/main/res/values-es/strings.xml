@@ -206,6 +206,8 @@
     <string name="settings_section_display">Pantalla</string>
     <string name="settings_section_aids">Ayudas</string>
     <string name="settings_section_app">App</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_auto">Automático</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_theme_auto">Automático</string>
     <string name="settings_theme_light">Claro</string>

@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,7 +75,8 @@ fun GameScreen(
     modifier: Modifier = Modifier,
 ) {
     var confirmGiveUp by remember { mutableStateOf(false) }
-    var showSettings by remember { mutableStateOf(false) }
+    // Saveable: choosing a language recreates the activity with this dialog open.
+    var showSettings by rememberSaveable { mutableStateOf(false) }
 
     // fontScale only scales sp, never the dp width a reader's screen actually has --
     // so someone who turned the system font up past the "Larger" step gets the

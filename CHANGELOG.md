@@ -3,6 +3,13 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning based on [SemVer](https://semver.org/).
 
+## [1.7.0] – 2026-12-30
+
+### Added
+- **Choose the language in the settings.** Sudomnia can be switched to English, German or
+  Spanish regardless of the device language. The default stays "Automatic", which follows
+  the device as before.
+
 ## [1.6.5] – 2026-12-10
 
 ### Fixed

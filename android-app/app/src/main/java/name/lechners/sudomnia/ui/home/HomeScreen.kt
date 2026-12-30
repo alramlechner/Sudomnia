@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,7 +61,8 @@ fun HomeScreen(
     // The children's game was asked for while another one is running: ask first, then start it.
     var confirmKids by remember { mutableStateOf(false) }
     var showKidsPicker by remember { mutableStateOf(false) }
-    var showSettings by remember { mutableStateOf(false) }
+    // Saveable: choosing a language recreates the activity with this dialog open.
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     var showStats by remember { mutableStateOf(false) }
 
     val running = state.gameRunning && !state.generating

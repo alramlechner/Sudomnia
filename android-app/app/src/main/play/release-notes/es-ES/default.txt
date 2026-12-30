@@ -1,1 +1,1 @@
-Se eliminó la variante autoalojada de la app; las actualizaciones llegan solo desde Play Store. El comportamiento no cambia.
+Novedad: elige el idioma en los ajustes (inglés, alemán o español). «Automático» sigue el del dispositivo, como hasta ahora.

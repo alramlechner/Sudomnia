@@ -1,1 +1,1 @@
-Removed the separate self-hosted build; updates come only from the Play Store. No change in behaviour.
+New: choose the language in the settings (English, German or Spanish). "Automatic" follows the device as before.

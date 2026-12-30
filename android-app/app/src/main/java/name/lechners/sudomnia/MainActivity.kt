@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -24,10 +26,13 @@ import name.lechners.sudomnia.ui.analysis.AnalysisScreen
 import name.lechners.sudomnia.ui.home.HomeScreen
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModelProvider
+import name.lechners.sudomnia.data.AppLanguage
+import name.lechners.sudomnia.data.SudomniaPrefs
 import name.lechners.sudomnia.diag.DiagnosticsLog
 import name.lechners.sudomnia.ui.game.GameScreen
 import name.lechners.sudomnia.ui.game.SudokuViewModel
 import name.lechners.sudomnia.ui.theme.SudomniaTheme
+import java.util.Locale
 
 /**
  * One screen, so no navigation graph and no back stack -- the level picker is a
@@ -46,6 +51,30 @@ class MainActivity : ComponentActivity() {
      */
     private lateinit var vm: SudokuViewModel
 
+    /** The language this instance was created with; a different choice needs a new one. */
+    private var appliedLanguage = AppLanguage.AUTO
+
+    /**
+     * Puts the chosen language over the device's. Own preference rather than Android's
+     * per-app languages, because those only exist from Android 13 and minSdk is 30.
+     *
+     * Only the locale is set in the override: a full copy of the configuration would also
+     * freeze orientation and size, which this activity handles without being recreated.
+     * fontScale has to be 0 ("undefined") for the same reason.
+     */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        appliedLanguage = SudomniaPrefs.readLanguage(newBase)
+        appliedLanguage.tag?.let { tag ->
+            applyOverrideConfiguration(
+                Configuration().apply {
+                    fontScale = 0f
+                    setLocale(Locale.forLanguageTag(tag))
+                }
+            )
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Before anything else: from here on crashes land in a file the player can share.
@@ -63,6 +92,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by vm.ui.collectAsState()
             SudomniaTheme(mode = state.settings.themeMode) {
+                androidx.compose.runtime.LaunchedEffect(state.settings.language) {
+                    if (state.settings.language != appliedLanguage) recreate()
+                }
                 val timer by vm.timer.collectAsState()
 
                 var screen by rememberSaveable { mutableStateOf(Screen.HOME) }

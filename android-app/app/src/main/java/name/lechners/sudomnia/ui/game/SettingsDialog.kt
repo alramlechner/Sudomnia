@@ -3,6 +3,7 @@ package name.lechners.sudomnia.ui.game
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import name.lechners.sudomnia.data.AppLanguage
 import name.lechners.sudomnia.data.ThemeMode
 import name.lechners.sudomnia.ui.theme.BackIcon
 import androidx.compose.foundation.layout.Spacer
@@ -118,6 +120,7 @@ fun SettingsDialog(
                 ) {
                     SectionTitle(stringResource(R.string.settings_section_display))
                     ThemeChoice(settings.themeMode) { onChange(settings.copy(themeMode = it)) }
+                    LanguageChoice(settings.language) { onChange(settings.copy(language = it)) }
                     AidSwitch(
                         title = stringResource(R.string.setting_same_digit),
                         hint = stringResource(R.string.setting_same_digit_hint),
@@ -219,6 +222,28 @@ private fun ThemeChoice(current: ThemeMode, onPick: (ThemeMode) -> Unit) {
                             ),
                             maxLines = 1,
                         )
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** Wraps, unlike [ThemeChoice]: four chips do not fit side by side on a narrow phone. */
+@Composable
+private fun LanguageChoice(current: AppLanguage, onPick: (AppLanguage) -> Unit) {
+    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+        Text(stringResource(R.string.settings_language), color = TextPrimary, fontSize = 16.sp)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AppLanguage.entries.forEach { language ->
+                FilterChip(
+                    selected = language == current,
+                    onClick = { onPick(language) },
+                    label = {
+                        Text(language.label ?: stringResource(R.string.settings_language_auto), maxLines = 1)
                     },
                 )
             }
